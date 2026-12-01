@@ -13,7 +13,7 @@
       color: #222;
     }
     .card {
-      max-width: 480px;
+      max-width: 520px;
       margin: 24px auto;
       background: #fff;
       padding: 20px;
@@ -23,6 +23,11 @@
     h1 {
       margin-top: 0;
       font-size: 22px;
+      color: #1b4d9b;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
       color: #1b4d9b;
     }
     input, button {
@@ -43,6 +48,10 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button.secundario {
+      background: #e9eef7;
+      color: #1b4d9b;
+    }
     .estado {
       margin-top: 14px;
       padding: 10px;
@@ -50,10 +59,47 @@
       border-radius: 8px;
       font-size: 14px;
     }
+    .oculto {
+      display: none;
+    }
+    .fila-venta {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fila-venta input {
+      margin-top: 0;
+    }
+    .fila-venta button {
+      width: auto;
+      margin-top: 0;
+      padding: 0 16px;
+      white-space: nowrap;
+    }
+    .lista-items {
+      margin-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+      font-size: 14px;
+    }
+    .item-fila {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .total-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f4f6f9;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="card" id="loginCard">
     <h1>Caja Mágica</h1>
     <p>Conexión remota activa desde GitHub Pages.</p>
 
@@ -67,11 +113,93 @@
     </div>
   </div>
 
+  <div class="card oculto" id="panelPrincipal">
+    <h1>Caja Mágica</h1>
+    <div class="estado" id="sesionActiva"></div>
+
+    <div style="margin-top: 16px;">
+      <h2>Venta rápida</h2>
+      <div class="fila-venta">
+        <input id="productoNombre" type="text" placeholder="Producto o código">
+        <input id="productoPrecio" type="number" step="0.01" placeholder="Precio $">
+        <button onclick="agregarItem()">Agregar</button>
+      </div>
+
+      <div class="lista-items" id="listaItems">
+        Sin productos agregados aún.
+      </div>
+
+      <div class="total-box" id="totalVenta">
+        Total: $0.00
+      </div>
+
+      <button onclick="limpiarVenta()">Nueva venta / Limpiar</button>
+      <button class="secundario" onclick="cerrarSesion()">Cambiar usuario</button>
+    </div>
+  </div>
+
   <script>
+    let usuarioActual = "";
+    let carrito = [];
+
     function iniciarSesion() {
-      const nombre = document.getElementById("usuario").value.trim() || "Usuario";
-      document.getElementById("estado").innerHTML =
-        "Sesión iniciada como <strong>" + nombre + "</strong>. Conexión correcta.";
+      const nombre = document.getElementById("usuario").value.trim() || "Damián";
+      usuarioActual = nombre;
+
+      document.getElementById("loginCard").classList.add("oculto");
+      document.getElementById("panelPrincipal").classList.remove("oculto");
+      document.getElementById("sesionActiva").innerHTML =
+        "Sesión iniciada como <strong>" + usuarioActual + "</strong>. Conexión correcta.";
+    }
+
+    function cerrarSesion() {
+      usuarioActual = "";
+      document.getElementById("panelPrincipal").classList.add("oculto");
+      document.getElementById("loginCard").classList.remove("oculto");
+      document.getElementById("estado").innerHTML = "Listo para trabajar en línea.";
+    }
+
+    function agregarItem() {
+      const nombreInput = document.getElementById("productoNombre");
+      const precioInput = document.getElementById("productoPrecio");
+
+      const nombre = nombreInput.value.trim() || "Artículo";
+      const precio = parseFloat(precioInput.value);
+
+      if (isNaN(precio) || precio <= 0) {
+        alert("Escribe un precio válido mayor a 0.");
+        return;
+      }
+
+      carrito.push({ nombre, precio });
+      nombreInput.value = "";
+      precioInput.value = "";
+      nombreInput.focus();
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const lista = document.getElementById("listaItems");
+      const totalBox = document.getElementById("totalVenta");
+
+      if (carrito.length === 0) {
+        lista.innerHTML = "Sin productos agregados aún.";
+        totalBox.textContent = "Total: $0.00";
+        return;
+      }
+
+      let suma = 0;
+      lista.innerHTML = carrito.map((item, idx) => {
+        suma += item.precio;
+        return `<div class="item-fila"><span>${idx + 1}. ${item.nombre}</span><strong>$${item.precio.toFixed(2)}</strong></div>`;
+      }).join("");
+
+      totalBox.textContent = "Total: $" + suma.toFixed(2);
+    }
+
+    function limpiarVenta() {
+      carrito = [];
+      renderCarrito();
     }
   </script>
 </body>
