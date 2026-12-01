@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja Mágica</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f9;
+      color: #222;
+    }
+    .card {
+      max-width: 480px;
+      margin: 24px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #1b4d9b;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    input {
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #1b4d9b;
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .estado {
+      margin-top: 14px;
+      padding: 10px;
+      background: #eef4ff;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Caja Mágica</h1>
+    <p>Conexión remota activa desde GitHub Pages.</p>
+
+    <label for="usuario">Usuario o turno:</label>
+    <input id="usuario" type="text" placeholder="Ej. Damián / Turno casa">
+
+    <button onclick="iniciarSesion()">Entrar al sistema</button>
+
+    <div class="estado" id="estado">
+      Listo para trabajar en línea.
+    </div>
+  </div>
+
+  <script>
+    function iniciarSesion() {
+      const nombre = document.getElementById("usuario").value.trim() || "Usuario";
+      document.getElementById("estado").innerHTML =
+        "Sesión iniciada como <strong>" + nombre + "</strong>. Conexión correcta.";
+    }
+  </script>
+</body>
+</html>
