@@ -3,43 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Caja Mágica</title>
+  <title>Caja Mágica — Los Reyes Magos</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       padding: 20px;
-      background: #f4f6f9;
+      background: linear-gradient(180deg, #cbeaff 0%, #e7f5ff 100%);
+      min-height: 100vh;
+      box-sizing: border-box;
       color: #222;
     }
     .card {
-      max-width: 520px;
-      margin: 24px auto;
+      max-width: 560px;
+      margin: 20px auto;
       background: #fff;
-      padding: 20px;
+      padding: 22px;
       border-radius: 12px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
+    .splash-box {
+      text-align: center;
+      padding: 18px 10px;
+    }
+    .reyes-badge {
+      display: inline-block;
+      background: #eef4ff;
+      color: #1b4d9b;
+      font-weight: bold;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .splash-art {
+      font-size: 38px;
+      letter-spacing: 8px;
+      margin: 12px 0;
+    }
     h1 {
-      margin-top: 0;
+      margin: 0 0 6px 0;
       font-size: 22px;
       color: #1b4d9b;
     }
     h2 {
-      margin-top: 0;
+      margin: 0 0 10px 0;
       font-size: 18px;
       color: #1b4d9b;
     }
-    input, button {
+    .subtexto {
+      margin: 0 0 14px 0;
+      color: #555;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    input, select, textarea, button {
       width: 100%;
       padding: 12px;
-      margin-top: 10px;
+      margin-top: 8px;
       border-radius: 8px;
       font-size: 15px;
       box-sizing: border-box;
+      font-family: Arial, sans-serif;
     }
-    input {
+    input, select, textarea {
       border: 1px solid #ccc;
+      background: #fff;
     }
     button {
       background: #1b4d9b;
@@ -48,13 +82,20 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button:hover {
+      opacity: 0.95;
+    }
     button.secundario {
       background: #e9eef7;
       color: #1b4d9b;
     }
+    button.exito {
+      background: #1f7a4c;
+      color: #fff;
+    }
     .estado {
       margin-top: 14px;
-      padding: 10px;
+      padding: 10px 12px;
       background: #eef4ff;
       border-radius: 8px;
       font-size: 14px;
@@ -62,19 +103,51 @@
     .oculto {
       display: none;
     }
+    .usuarios-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .usuarios-grid button {
+      margin-top: 0;
+      padding: 10px 8px;
+      font-size: 14px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .menu-grid button {
+      margin-top: 0;
+      padding: 12px 8px;
+      font-size: 14px;
+    }
     .fila-venta {
-      display: flex;
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
       gap: 8px;
       margin-top: 10px;
     }
-    .fila-venta input {
+    .fila-venta input,
+    .fila-venta button {
       margin-top: 0;
     }
     .fila-venta button {
       width: auto;
-      margin-top: 0;
       padding: 0 16px;
       white-space: nowrap;
+    }
+    .dos-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .dos-col > div {
+      margin-top: 0;
     }
     .lista-items {
       margin-top: 14px;
@@ -91,17 +164,92 @@
     .total-box {
       margin-top: 12px;
       padding: 12px;
-      background: #f4f6f9;
+      background: #eef7ff;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .etiqueta-2x2 {
+      width: 2cm;
+      height: 2cm;
+      border: 1.5px solid #222;
+      border-radius: 4px;
+      margin: 12px auto 0 auto;
+      padding: 4px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      background: #fff;
+    }
+    .etiqueta-titulo {
+      font-size: 7px;
       font-weight: bold;
+      line-height: 1.1;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .etiqueta-precio {
+      font-size: 8px;
+      font-weight: bold;
+      color: #1b4d9b;
+    }
+    .reporte-box {
+      margin-top: 12px;
+      background: #f4faff;
+      border: 1px solid #cde4fa;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-imprimir {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card" id="loginCard">
+
+  <!-- 1. PANTALLA INICIAL / SPLASH 3 REYES MAGOS -->
+  <div class="card" id="splashCard">
+    <div class="splash-box">
+      <div class="reyes-badge">Juguetería Los Reyes Magos</div>
+      <div class="splash-art">👑 ⭐ 🎁</div>
+      <h1>Caja Mágica</h1>
+      <p class="subtexto">Cargando sistema de punto de venta e inventario...</p>
+      <div class="estado" id="splashEstado">
+        Preparando entorno para Damián, Belén y Kevin...
+      </div>
+      <button class="no-imprimir" onclick="irALogin()">Continuar al acceso</button>
+    </div>
+  </div>
+
+  <!-- 2. INICIO DE SESIÓN MULTIUSUARIO -->
+  <div class="card oculto" id="loginCard">
     <h1>Caja Mágica</h1>
-    <p>Conexión remota activa desde GitHub Pages.</p>
+    <p class="subtexto">Juguetería Los Reyes Magos · Conexión remota activa desde GitHub Pages.</p>
+
+    <label>Acceso rápido de equipo:</label>
+    <div class="usuarios-grid">
+      <button type="button" class="secundario" onclick="seleccionarUsuario('Damián')">Damián</button>
+      <button type="button" class="secundario" onclick="seleccionarUsuario('Belén')">Belén</button>
+      <button type="button" class="secundario" onclick="seleccionarUsuario('Kevin')">Kevin</button>
+    </div>
 
     <label for="usuario">Usuario o turno:</label>
     <input id="usuario" type="text" placeholder="Ej. Damián / Turno casa">
@@ -113,43 +261,148 @@
     </div>
   </div>
 
+  <!-- 3. PANEL PRINCIPAL CON MENÚ -->
   <div class="card oculto" id="panelPrincipal">
     <h1>Caja Mágica</h1>
     <div class="estado" id="sesionActiva"></div>
 
-    <div style="margin-top: 16px;">
-      <h2>Venta rápida</h2>
-      <div class="fila-venta">
+    <div class="menu-grid no-imprimir">
+      <button type="button" id="btnMenuVenta" onclick="mostrarModulo('venta')">Venta</button>
+      <button type="button" class="secundario" id="btnMenuInventario" onclick="mostrarModulo('inventario')">Inventario / QR</button>
+      <button type="button" class="secundario" id="btnMenuCierre" onclick="mostrarModulo('cierre')">Cierre turno</button>
+    </div>
+
+    <!-- MÓDULO: VENTA -->
+    <div id="moduloVenta" style="margin-top: 16px;">
+      <h2>Punto de venta</h2>
+      <div class="fila-venta no-imprimir">
         <input id="productoNombre" type="text" placeholder="Producto o código">
         <input id="productoPrecio" type="number" step="0.01" placeholder="Precio $">
-        <button onclick="agregarItem()">Agregar</button>
+        <button type="button" onclick="agregarItem()">Agregar</button>
       </div>
 
       <div class="lista-items" id="listaItems">
         Sin productos agregados aún.
       </div>
 
-      <div class="total-box" id="totalVenta">
-        Total: $0.00
+      <div class="dos-col no-imprimir">
+        <div>
+          <label for="descuentoMonto">Descuento ($):</label>
+          <input id="descuentoMonto" type="number" step="0.01" min="0" placeholder="0.00" oninput="renderCarrito()">
+        </div>
+        <div>
+          <label for="pagoCliente">Pago del cliente ($):</label>
+          <input id="pagoCliente" type="number" step="0.01" min="0" placeholder="0.00" oninput="renderCarrito()">
+        </div>
       </div>
 
-      <button onclick="limpiarVenta()">Nueva venta / Limpiar</button>
-      <button class="secundario" onclick="cerrarSesion()">Cambiar usuario</button>
+      <div class="total-box" id="totalVenta">
+        Subtotal: $0.00<br>
+        Descuento: $0.00<br>
+        <strong>Total a pagar: $0.00</strong><br>
+        Cambio: $0.00
+      </div>
+
+      <div class="dos-col no-imprimir">
+        <button type="button" class="exito" onclick="registrarVenta()">Cobrar y guardar venta</button>
+        <button type="button" class="secundario" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+
+      <button type="button" class="secundario no-imprimir" onclick="limpiarVenta()">Limpiar carrito</button>
     </div>
+
+    <!-- MÓDULO: INVENTARIO Y ETIQUETA QR 2x2 CM -->
+    <div id="moduloInventario" class="oculto" style="margin-top: 16px;">
+      <h2>Inventario y etiqueta QR (2x2 cm)</h2>
+      <label for="invNombre">Nombre o clave del juguete:</label>
+      <input id="invNombre" type="text" placeholder="Ej. Carro control / RM-01">
+
+      <div class="dos-col">
+        <div>
+          <label for="invPrecio">Precio ($):</label>
+          <input id="invPrecio" type="number" step="0.01" placeholder="199.00">
+        </div>
+        <div>
+          <label for="invStock">Cantidad en stock:</label>
+          <input id="invStock" type="number" step="1" min="0" placeholder="5">
+        </div>
+      </div>
+
+      <button type="button" onclick="guardarProducto()">Guardar en inventario y generar QR</button>
+
+      <div class="estado" id="invEstado">
+        Sin producto seleccionado para etiqueta.
+      </div>
+
+      <div class="etiqueta-2x2" id="etiquetaPreview">
+        <div class="etiqueta-titulo" id="etiqTitulo">REYES MAGOS</div>
+        <canvas id="qrCanvas" width="44" height="44"></canvas>
+        <div class="etiqueta-precio" id="etiqPrecio">$0.00</div>
+      </div>
+
+      <button type="button" class="secundario no-imprimir" onclick="window.print()">Imprimir etiqueta</button>
+
+      <div class="lista-items" id="listaInventario">
+        Sin artículos registrados en esta sesión.
+      </div>
+    </div>
+
+    <!-- MÓDULO: CIERRE DE TURNO -->
+    <div id="moduloCierre" class="oculto" style="margin-top: 16px;">
+      <h2>Cierre de turno</h2>
+      <div class="estado" id="resumenCierre">
+        Ventas registradas en el turno: 0 · Total cobrado: $0.00
+      </div>
+
+      <div class="reporte-box" id="textoCierre"></div>
+
+      <div class="dos-col no-imprimir">
+        <button type="button" onclick="copiarReporteWhatsApp()">Copiar para WhatsApp</button>
+        <button type="button" class="secundario" onclick="abrirWhatsAppCierre()">Enviar a WhatsApp</button>
+      </div>
+    </div>
+
+    <button type="button" class="secundario no-imprimir" style="margin-top: 18px;" onclick="cerrarSesion()">Cambiar usuario</button>
   </div>
 
   <script>
     let usuarioActual = "";
     let carrito = [];
+    let inventario = [];
+    let ventasTurno = [];
+
+    setTimeout(() => {
+      const splashVisible = !document.getElementById("splashCard").classList.contains("oculto");
+      if (splashVisible) {
+        irALogin();
+      }
+    }, 1800);
+
+    function irALogin() {
+      document.getElementById("splashCard").classList.add("oculto");
+      document.getElementById("loginCard").classList.remove("oculto");
+    }
+
+    function seleccionarUsuario(nombre) {
+      document.getElementById("usuario").value = nombre;
+      document.getElementById("estado").innerHTML =
+        "Usuario seleccionado: <strong>" + nombre + "</strong>. Pulsa Entrar al sistema.";
+    }
 
     function iniciarSesion() {
       const nombre = document.getElementById("usuario").value.trim() || "Damián";
       usuarioActual = nombre;
 
+      document.getElementById("splashCard").classList.add("oculto");
       document.getElementById("loginCard").classList.add("oculto");
       document.getElementById("panelPrincipal").classList.remove("oculto");
       document.getElementById("sesionActiva").innerHTML =
-        "Sesión iniciada como <strong>" + usuarioActual + "</strong>. Conexión correcta.";
+        "Sesión iniciada como <strong>" + usuarioActual + "</strong> · Los Reyes Magos.";
+
+      mostrarModulo("venta");
+      renderCarrito();
+      renderInventario();
+      actualizarCierre();
     }
 
     function cerrarSesion() {
@@ -157,6 +410,20 @@
       document.getElementById("panelPrincipal").classList.add("oculto");
       document.getElementById("loginCard").classList.remove("oculto");
       document.getElementById("estado").innerHTML = "Listo para trabajar en línea.";
+    }
+
+    function mostrarModulo(modulo) {
+      document.getElementById("moduloVenta").classList.toggle("oculto", modulo !== "venta");
+      document.getElementById("moduloInventario").classList.toggle("oculto", modulo !== "inventario");
+      document.getElementById("moduloCierre").classList.toggle("oculto", modulo !== "cierre");
+
+      document.getElementById("btnMenuVenta").className = modulo === "venta" ? "" : "secundario";
+      document.getElementById("btnMenuInventario").className = modulo === "inventario" ? "" : "secundario";
+      document.getElementById("btnMenuCierre").className = modulo === "cierre" ? "" : "secundario";
+
+      if (modulo === "cierre") {
+        actualizarCierre();
+      }
     }
 
     function agregarItem() {
@@ -178,28 +445,148 @@
       renderCarrito();
     }
 
+    function calcularTotales() {
+      const subtotal = carrito.reduce((acc, item) => acc + item.precio, 0);
+      const descuentoRaw = parseFloat(document.getElementById("descuentoMonto").value) || 0;
+      const descuento = Math.min(Math.max(descuentoRaw, 0), subtotal);
+      const total = Math.max(subtotal - descuento, 0);
+      const pago = parseFloat(document.getElementById("pagoCliente").value) || 0;
+      const cambio = pago > total ? pago - total : 0;
+      return { subtotal, descuento, total, pago, cambio };
+    }
+
     function renderCarrito() {
       const lista = document.getElementById("listaItems");
       const totalBox = document.getElementById("totalVenta");
 
       if (carrito.length === 0) {
         lista.innerHTML = "Sin productos agregados aún.";
-        totalBox.textContent = "Total: $0.00";
-        return;
+      } else {
+        lista.innerHTML = carrito.map((item, idx) =>
+          `<div class="item-fila"><span>${idx + 1}. ${item.nombre}</span><strong>$${item.precio.toFixed(2)}</strong></div>`
+        ).join("");
       }
 
-      let suma = 0;
-      lista.innerHTML = carrito.map((item, idx) => {
-        suma += item.precio;
-        return `<div class="item-fila"><span>${idx + 1}. ${item.nombre}</span><strong>$${item.precio.toFixed(2)}</strong></div>`;
-      }).join("");
-
-      totalBox.textContent = "Total: $" + suma.toFixed(2);
+      const t = calcularTotales();
+      totalBox.innerHTML =
+        `Subtotal: $${t.subtotal.toFixed(2)}<br>` +
+        `Descuento: -$${t.descuento.toFixed(2)}<br>` +
+        `<strong>Total a pagar: $${t.total.toFixed(2)}</strong><br>` +
+        `Cambio: $${t.cambio.toFixed(2)}`;
     }
 
     function limpiarVenta() {
       carrito = [];
+      document.getElementById("descuentoMonto").value = "";
+      document.getElementById("pagoCliente").value = "";
       renderCarrito();
+    }
+
+    function registrarVenta() {
+      if (carrito.length === 0) {
+        alert("Agrega al menos un producto antes de cobrar.");
+        return;
+      }
+      const t = calcularTotales();
+      ventasTurno.push({
+        hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        usuario: usuarioActual,
+        articulos: carrito.length,
+        total: t.total
+      });
+      alert("Venta registrada por $" + t.total.toFixed(2) + ". Cambio: $" + t.cambio.toFixed(2));
+      limpiarVenta();
+      actualizarCierre();
+    }
+
+    function guardarProducto() {
+      const nombre = document.getElementById("invNombre").value.trim() || "Juguete RM";
+      const precio = parseFloat(document.getElementById("invPrecio").value) || 0;
+      const stock = parseInt(document.getElementById("invStock").value, 10) || 1;
+
+      inventario.push({ nombre, precio, stock });
+      document.getElementById("invEstado").innerHTML =
+        `Guardado: <strong>${nombre}</strong> · $${precio.toFixed(2)} · Stock: ${stock}`;
+
+      actualizarEtiqueta2x2(nombre, precio);
+      renderInventario();
+    }
+
+    function actualizarEtiqueta2x2(nombre, precio) {
+      document.getElementById("etiqTitulo").textContent = nombre;
+      document.getElementById("etiqPrecio").textContent = "$" + precio.toFixed(2);
+
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const celdas = 7;
+      const tam = Math.floor(canvas.width / celdas);
+      let hash = 0;
+      const texto = nombre + precio;
+      for (let i = 0; i < texto.length; i++) {
+        hash = (hash * 31 + texto.charCodeAt(i)) >>> 0;
+      }
+
+      ctx.fillStyle = "#111";
+      for (let r = 0; r < celdas; r++) {
+        for (let c = 0; c < celdas; c++) {
+          const esEsquina = (r < 2 && c < 2) || (r < 2 && c >= celdas - 2) || (r >= celdas - 2 && c < 2);
+          const bit = ((hash >> ((r * celdas + c) % 24)) & 1) === 1;
+          if (esEsquina || bit) {
+            ctx.fillRect(c * tam, r * tam, tam - 1, tam - 1);
+          }
+        }
+      }
+    }
+
+    function renderInventario() {
+      const cont = document.getElementById("listaInventario");
+      if (inventario.length === 0) {
+        cont.innerHTML = "Sin artículos registrados en esta sesión.";
+        return;
+      }
+      cont.innerHTML = inventario.map((prod, idx) =>
+        `<div class="item-fila"><span>${idx + 1}. ${prod.nombre} (Stock: ${prod.stock})</span><strong>$${prod.precio.toFixed(2)}</strong></div>`
+      ).join("");
+    }
+
+    function generarTextoCierre() {
+      const totalCobrado = ventasTurno.reduce((acc, v) => acc + v.total, 0);
+      const fecha = new Date().toLocaleDateString();
+      return (
+        `CIERRE DE TURNO - CAJA MÁGICA\n` +
+        `Juguetería Los Reyes Magos\n` +
+        `Fecha: ${fecha}\n` +
+        `Usuario/Turno: ${usuarioActual || "Sin definir"}\n` +
+        `Ventas realizadas: ${ventasTurno.length}\n` +
+        `Total cobrado: $${totalCobrado.toFixed(2)}`
+      );
+    }
+
+    function actualizarCierre() {
+      const totalCobrado = ventasTurno.reduce((acc, v) => acc + v.total, 0);
+      document.getElementById("resumenCierre").innerHTML =
+        `Ventas registradas en el turno: <strong>${ventasTurno.length}</strong> · Total cobrado: <strong>$${totalCobrado.toFixed(2)}</strong>`;
+      document.getElementById("textoCierre").textContent = generarTextoCierre();
+    }
+
+    function copiarReporteWhatsApp() {
+      const texto = generarTextoCierre();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          alert("Reporte copiado. Ya puedes pegarlo en WhatsApp.");
+        }).catch(() => {
+          alert("Selecciona el texto del reporte y cópialo para WhatsApp.");
+        });
+      } else {
+        alert("Selecciona el texto del reporte y cópialo para WhatsApp.");
+      }
+    }
+
+    function abrirWhatsAppCierre() {
+      const texto = encodeURIComponent(generarTextoCierre());
+      window.open("https://wa.me/?text=" + texto, "_blank");
     }
   </script>
 </body>
