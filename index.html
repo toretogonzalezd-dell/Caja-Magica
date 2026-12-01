@@ -24,7 +24,7 @@
     }
     .splash-box {
       text-align: center;
-      padding: 18px 10px;
+      padding: 14px 10px;
     }
     .reyes-badge {
       display: inline-block;
@@ -34,12 +34,16 @@
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 13px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .splash-art {
-      font-size: 38px;
-      letter-spacing: 8px;
-      margin: 12px 0;
+    .splash-img {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      display: block;
+      margin: 10px auto 12px auto;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
     h1 {
       margin: 0 0 6px 0;
@@ -229,7 +233,7 @@
   <div class="card" id="splashCard">
     <div class="splash-box">
       <div class="reyes-badge">Juguetería Los Reyes Magos</div>
-      <div class="splash-art">👑 ⭐ 🎁</div>
+      <img src="./reyes-magos.avif" alt="Reyes Magos" class="splash-img">
       <h1>Caja Mágica</h1>
       <p class="subtexto">Cargando sistema de punto de venta e inventario...</p>
       <div class="estado" id="splashEstado">
@@ -371,12 +375,13 @@
     let inventario = [];
     let ventasTurno = [];
 
+    // Splash con 3 segundos adicionales (4.8 segundos en total)
     setTimeout(() => {
       const splashVisible = !document.getElementById("splashCard").classList.contains("oculto");
       if (splashVisible) {
         irALogin();
       }
-    }, 1800);
+    }, 4800);
 
     function irALogin() {
       document.getElementById("splashCard").classList.add("oculto");
