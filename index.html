@@ -17,7 +17,7 @@
       color: #222;
     }
     .card {
-      max-width: 600px;
+      max-width: 620px;
       margin: 16px auto;
       background: #fff;
       padding: 20px;
@@ -170,6 +170,17 @@
     .dos-col > div {
       margin-top: 0;
     }
+    .tres-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .tres-col button {
+      margin-top: 0;
+      padding: 9px 6px;
+      font-size: 13px;
+    }
     .camara-box {
       margin-top: 10px;
       padding: 10px;
@@ -223,6 +234,13 @@
       gap: 10px;
       flex: 1;
     }
+    .check-prod {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .total-box {
       margin-top: 12px;
       padding: 12px;
@@ -232,7 +250,7 @@
       line-height: 1.5;
     }
 
-    /* ETIQUETAS QR DE 2x2 CM (INDIVIDUAL Y MASIVA) */
+    /* ETIQUETAS QR DE 2x2 CM */
     .zona-impresion-qr {
       margin-top: 12px;
       padding: 12px;
@@ -349,7 +367,7 @@
       <div class="reyes-badge">Juguetería Los Reyes Magos</div>
       <img
         id="splashImg"
-        src="./reyes-magos.avif?v=20261203"
+        src="./reyes-magos.avif?v=20261203b"
         alt="Reyes Magos"
         class="splash-img"
         onerror="reintentarSplashImg(this)"
@@ -483,22 +501,33 @@
       <button type="button" class="exito" onclick="darDeAltaProducto()">Guardar alta de producto</button>
 
       <div class="estado" id="invEstado">
-        Listo para dar de alta, modificar, dar de baja o imprimir QR de 2x2 cm.
+        Listo para dar de alta, modificar, dar de baja o imprimir QR de 2×2 cm.
       </div>
 
-      <!-- IMPRESIÓN QR 2x2 CM (INDIVIDUAL Y MASIVA) -->
+      <!-- IMPRESIÓN QR 2x2 CM A VOLUNTAD Y CON COPIAS -->
       <div class="zona-impresion-qr" id="zonaEtiquetasQr">
         <div class="no-imprimir-qr">
-          <strong>Etiquetas QR de 2×2 cm</strong>
-          <div class="dos-col" style="margin-top: 8px;">
-            <button type="button" onclick="imprimirMasivoQR()">Imprimir todo el inventario (2×2 cm)</button>
+          <strong>Impresión de QR de 2×2 cm (a voluntad y por copias)</strong>
+
+          <label for="copiasQrInput">¿Cuántas copias quieres por cada etiqueta seleccionada?</label>
+          <input id="copiasQrInput" type="number" min="1" max="200" step="1" value="1">
+
+          <div class="tres-col">
+            <button type="button" class="secundario" onclick="seleccionarTodosQR(true)">Seleccionar todos</button>
+            <button type="button" class="secundario" onclick="seleccionarTodosQR(false)">Limpiar selección</button>
+            <button type="button" onclick="imprimirSeleccionadosQR()">Imprimir elegidos</button>
+          </div>
+
+          <div class="dos-col" style="margin-top: 6px;">
+            <button type="button" class="exito" onclick="imprimirTodoInventarioQR()">Imprimir todo el inventario</button>
             <button type="button" class="secundario" onclick="ocultarZonaQR()">Ocultar vista QR</button>
           </div>
         </div>
+
         <div id="tituloZonaQr" class="subtexto" style="margin-top: 8px; margin-bottom: 4px;"></div>
         <div class="grid-etiquetas-2x2" id="contenedorEtiquetasQr"></div>
         <button type="button" class="exito no-imprimir-qr oculto" id="btnMandarImprimirQr" onclick="lanzarImpresionQR()">
-          Imprimir etiquetas mostradas (2×2 cm)
+          Mandar a imprimir (2×2 cm)
         </button>
       </div>
 
@@ -515,7 +544,7 @@
         </div>
       </div>
 
-      <h3>Productos en inventario</h3>
+      <h3>Productos en inventario (marca 1, 2 o los que desees)</h3>
       <div class="lista-items" id="listaInventario">
         Sin productos registrados.
       </div>
@@ -542,6 +571,7 @@
     let carrito = [];
     let ventasTurno = [];
     let inventario = JSON.parse(localStorage.getItem("cajaMagicaInventario_v1") || "[]");
+    let seleccionadosQR = new Set();
     let fotoAltaBase64 = "";
     let editandoId = null;
     let reintentoSplashHecho = false;
@@ -552,13 +582,12 @@
     let ultimoCodigoEscaneado = "";
     let tiempoUltimoEscaneo = 0;
 
-    // Respaldo si falla la carga de reyes-magos.avif
     function reintentarSplashImg(imgEl) {
       const estadoEl = document.getElementById("splashEstado");
       if (!reintentoSplashHecho) {
         reintentoSplashHecho = true;
-        if (estadoEl) estadoEl.textContent = "Reintentando cargar imagen de Reyes Magos...";
-        imgEl.src = "reyes-magos.avif?retry=" + Date.now();
+        if (estadoEl) estadoEl.textContent = "Reintentando cargar reyes-magos.avif...";
+        imgEl.src = "./reyes-magos.avif?retry=" + Date.now();
       } else {
         if (estadoEl) estadoEl.textContent = "Reyes Magos · Juguetería";
         const svgFallback = encodeURIComponent(
@@ -578,9 +607,6 @@
       const hoy = new Date().toISOString().split("T")[0];
       document.getElementById("invFecha").value = hoy;
       renderInventario();
-      if (inventario.length > 0) {
-        renderEtiquetasQR(inventario, "Inventario listo para imprimir (2×2 cm)");
-      }
     });
 
     setTimeout(() => {
@@ -961,11 +987,12 @@
       };
 
       inventario.push(nuevoProd);
+      seleccionadosQR.add(nuevoProd.id);
       guardarInventarioLocal();
       renderInventario();
 
-      // Muestra automáticamente la etiqueta QR de 2x2 cm del artículo dado de alta
-      renderEtiquetasQR([nuevoProd], "Etiqueta QR de 2×2 cm del artículo dado de alta: " + descripcion);
+      const copias = obtenerCopiasQR();
+      renderEtiquetasConCopias([nuevoProd], copias, "Etiqueta recién dada de alta (" + copias + " copia(s) de 2×2 cm)");
 
       document.getElementById("invEstado").innerHTML =
         `Alta registrada: <strong>${descripcion}</strong> · Cant: <strong>${cantidad}</strong> · Fecha: <strong>${fechaAlta}</strong> · QR: <strong>${codigo}</strong>`;
@@ -979,8 +1006,26 @@
       document.getElementById("previewAltaImg").classList.add("oculto");
     }
 
-    // --- IMPRESIÓN DE QR 2x2 CM (INDIVIDUAL Y MASIVA) ---
-    function renderEtiquetasQR(listaProductos, titulo) {
+    // --- IMPRESIÓN QR 2x2 CM A VOLUNTAD Y CON COPIAS ---
+    function obtenerCopiasQR() {
+      const val = parseInt(document.getElementById("copiasQrInput").value, 10);
+      return isNaN(val) || val < 1 ? 1 : Math.min(val, 200);
+    }
+
+    function toggleSeleccionQR(id, checked) {
+      if (checked) seleccionadosQR.add(id);
+      else seleccionadosQR.delete(id);
+    }
+
+    function seleccionarTodosQR(marcar) {
+      seleccionadosQR.clear();
+      if (marcar) {
+        inventario.forEach(p => seleccionadosQR.add(p.id));
+      }
+      renderInventario();
+    }
+
+    function renderEtiquetasConCopias(listaProductos, copiasPorProducto, titulo) {
       const zona = document.getElementById("zonaEtiquetasQr");
       const cont = document.getElementById("contenedorEtiquetasQr");
       const tituloEl = document.getElementById("tituloZonaQr");
@@ -991,55 +1036,73 @@
       tituloEl.textContent = titulo || "";
 
       if (!listaProductos || listaProductos.length === 0) {
-        cont.innerHTML = "<div class='subtexto'>No hay productos para generar etiquetas QR.</div>";
+        cont.innerHTML = "<div class='subtexto'>No hay etiquetas para mostrar.</div>";
         btnImprimir.classList.add("oculto");
         return;
       }
 
-      listaProductos.forEach((prod, idx) => {
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "etiqueta-qr-2x2";
+      let totalEtiquetas = 0;
+      listaProductos.forEach((prod, pIdx) => {
+        for (let c = 0; c < copiasPorProducto; c++) {
+          totalEtiquetas++;
+          const tarjeta = document.createElement("div");
+          tarjeta.className = "etiqueta-qr-2x2";
 
-        const cuadroQr = document.createElement("div");
-        cuadroQr.className = "qr-cuadro";
-        cuadroQr.id = "qr-item-" + prod.id + "-" + idx;
+          const cuadroQr = document.createElement("div");
+          cuadroQr.className = "qr-cuadro";
+          cuadroQr.id = "qr-copia-" + prod.id + "-" + pIdx + "-" + c;
 
-        const codLbl = document.createElement("div");
-        codLbl.className = "etiqueta-codigo";
-        codLbl.textContent = prod.codigo;
+          const codLbl = document.createElement("div");
+          codLbl.className = "etiqueta-codigo";
+          codLbl.textContent = prod.codigo;
 
-        tarjeta.appendChild(cuadroQr);
-        tarjeta.appendChild(codLbl);
-        cont.appendChild(tarjeta);
+          tarjeta.appendChild(cuadroQr);
+          tarjeta.appendChild(codLbl);
+          cont.appendChild(tarjeta);
 
-        if (typeof QRCode !== "undefined") {
-          new QRCode(cuadroQr, {
-            text: prod.codigo,
-            width: 120,
-            height: 120,
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } else {
-          cuadroQr.textContent = prod.codigo;
+          if (typeof QRCode !== "undefined") {
+            new QRCode(cuadroQr, {
+              text: prod.codigo,
+              width: 120,
+              height: 120,
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            cuadroQr.textContent = prod.codigo;
+          }
         }
       });
 
+      tituloEl.textContent = (titulo ? titulo + " · " : "") + "Total etiquetas: " + totalEtiquetas + " (2×2 cm)";
       btnImprimir.classList.remove("oculto");
     }
 
-    function imprimirQRIndividual(id) {
+    function imprimirQRDeUno(id) {
       const prod = inventario.find(p => p.id === id);
       if (!prod) return;
-      renderEtiquetasQR([prod], "QR individual (2×2 cm): " + prod.descripcion);
+      const copias = obtenerCopiasQR();
+      renderEtiquetasConCopias([prod], copias, prod.descripcion + " (" + copias + " copia(s))");
       lanzarImpresionQR();
     }
 
-    function imprimirMasivoQR() {
-      if (inventario.length === 0) {
-        alert("No hay productos en el inventario para imprimir.");
+    function imprimirSeleccionadosQR() {
+      const elegidos = inventario.filter(p => seleccionadosQR.has(p.id));
+      if (elegidos.length === 0) {
+        alert("Marca al menos 1 producto en la lista para imprimir.");
         return;
       }
-      renderEtiquetasQR(inventario, "Impresión masiva de inventario (2×2 cm) — " + inventario.length + " artículos");
+      const copias = obtenerCopiasQR();
+      renderEtiquetasConCopias(elegidos, copias, elegidos.length + " producto(s) elegido(s) × " + copias + " copia(s)");
+      lanzarImpresionQR();
+    }
+
+    function imprimirTodoInventarioQR() {
+      if (inventario.length === 0) {
+        alert("No hay productos en el inventario.");
+        return;
+      }
+      const copias = obtenerCopiasQR();
+      renderEtiquetasConCopias(inventario, copias, "Todo el inventario (" + inventario.length + " prod.) × " + copias + " copia(s)");
       lanzarImpresionQR();
     }
 
@@ -1097,6 +1160,7 @@
       if (!prod) return;
       if (!confirm("¿Dar de baja el producto \"" + prod.descripcion + "\"?")) return;
       inventario = inventario.filter(p => p.id !== id);
+      seleccionadosQR.delete(id);
       guardarInventarioLocal();
       renderInventario();
       document.getElementById("invEstado").innerHTML =
@@ -1111,12 +1175,14 @@
         return;
       }
       cont.innerHTML = inventario.map(p => {
+        const checked = seleccionadosQR.has(p.id) ? "checked" : "";
         const imgHtml = p.foto
           ? `<img src="${p.foto}" class="foto-mini" alt="${p.descripcion}">`
           : `<div class="foto-mini" style="display:flex;align-items:center;justify-content:center;background:#eef4ff;font-size:11px;color:#1b4d9b;">SIN FOTO</div>`;
         return `
           <div class="item-fila">
             <div class="item-info">
+              <input type="checkbox" class="check-prod" ${checked} onchange="toggleSeleccionQR(${p.id}, this.checked)">
               ${imgHtml}
               <div>
                 <div><strong>${p.descripcion}</strong></div>
@@ -1125,7 +1191,7 @@
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;">
-              <button type="button" class="secundario pequeno" onclick="imprimirQRIndividual(${p.id})">Imprimir QR 2×2</button>
+              <button type="button" class="secundario pequeno" onclick="imprimirQRDeUno(${p.id})">QR 2×2</button>
               <button type="button" class="pequeno" onclick="abrirEditarProducto(${p.id})">Editar</button>
               <button type="button" class="peligro pequeno" onclick="darDeBajaProducto(${p.id})">Baja</button>
             </div>
