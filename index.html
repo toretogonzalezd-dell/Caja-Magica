@@ -17,7 +17,7 @@
       color: #222;
     }
     .card {
-      max-width: 580px;
+      max-width: 600px;
       margin: 16px auto;
       background: #fff;
       padding: 20px;
@@ -231,15 +231,66 @@
       font-size: 15px;
       line-height: 1.5;
     }
-    .qr-box {
-      display: flex;
-      justify-content: center;
-      margin-top: 10px;
-      padding: 8px;
-      background: #fff;
-      border: 1px solid #ddd;
+
+    /* ETIQUETAS QR DE 2x2 CM (INDIVIDUAL Y MASIVA) */
+    .zona-impresion-qr {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f4faff;
+      border: 1px solid #cde4fa;
       border-radius: 8px;
     }
+    .grid-etiquetas-2x2 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .etiqueta-qr-2x2 {
+      width: 2cm;
+      height: 2cm;
+      min-width: 2cm;
+      min-height: 2cm;
+      max-width: 2cm;
+      max-height: 2cm;
+      border: 1px solid #222;
+      background: #fff;
+      box-sizing: border-box;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .etiqueta-qr-2x2 .qr-cuadro {
+      width: 1.38cm;
+      height: 1.38cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .etiqueta-qr-2x2 .qr-cuadro img,
+    .etiqueta-qr-2x2 .qr-cuadro canvas {
+      width: 1.38cm !important;
+      height: 1.38cm !important;
+      display: block;
+    }
+    .etiqueta-qr-2x2 .etiqueta-codigo {
+      font-size: 5.5pt;
+      line-height: 1;
+      font-weight: bold;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
     .reporte-box {
       margin-top: 12px;
       background: #f4faff;
@@ -249,10 +300,44 @@
       font-size: 13px;
       white-space: pre-wrap;
     }
+
     @media print {
-      body { background: #fff; padding: 0; }
-      .no-imprimir { display: none !important; }
-      .card { box-shadow: none; margin: 0; max-width: 100%; }
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+      body.imprimiendo-qr .card > *:not(#moduloInventario),
+      body.imprimiendo-qr #moduloInventario > *:not(#zonaEtiquetasQr) {
+        display: none !important;
+      }
+      body.imprimiendo-qr .card {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      body.imprimiendo-qr #zonaEtiquetasQr {
+        border: none;
+        background: #fff;
+        padding: 4px;
+        margin: 0;
+      }
+      body.imprimiendo-qr #zonaEtiquetasQr .no-imprimir-qr {
+        display: none !important;
+      }
+      body.imprimiendo-qr .grid-etiquetas-2x2 {
+        justify-content: flex-start;
+        gap: 4px;
+      }
+      body:not(.imprimiendo-qr) .no-imprimir {
+        display: none !important;
+      }
+      body:not(.imprimiendo-qr) .card {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+      }
     }
   </style>
 </head>
@@ -262,9 +347,16 @@
   <div class="card" id="splashCard">
     <div class="splash-box">
       <div class="reyes-badge">Juguetería Los Reyes Magos</div>
-      <img src="./reyes-magos.avif" alt="Reyes Magos" class="splash-img">
+      <img
+        id="splashImg"
+        src="./reyes-magos.avif?v=20261203"
+        alt="Reyes Magos"
+        class="splash-img"
+        onerror="reintentarSplashImg(this)"
+      >
       <h1>Caja Mágica</h1>
       <p class="subtexto">Cargando sistema de punto de venta e inventario...</p>
+      <div class="estado" id="splashEstado">Iniciando aplicación...</div>
       <button class="no-imprimir" onclick="irALogin()">Continuar al acceso</button>
     </div>
   </div>
@@ -301,7 +393,7 @@
       <button type="button" class="secundario" id="btnMenuCierre" onclick="mostrarModulo('cierre')">Cierre turno</button>
     </div>
 
-    <!-- MÓDULO VENTA (CON LECTOR QR TRASERO) -->
+    <!-- MÓDULO VENTA -->
     <div id="moduloVenta" style="margin-top: 14px;">
       <h2>Venta</h2>
 
@@ -350,7 +442,7 @@
       </div>
     </div>
 
-    <!-- MÓDULO INVENTARIO (ALTA CON FOTO/DESC/CANT/FECHA, MODIFICAR Y BAJA) -->
+    <!-- MÓDULO INVENTARIO -->
     <div id="moduloInventario" class="oculto" style="margin-top: 14px;">
       <h2>Inventario</h2>
 
@@ -391,11 +483,23 @@
       <button type="button" class="exito" onclick="darDeAltaProducto()">Guardar alta de producto</button>
 
       <div class="estado" id="invEstado">
-        Listo para dar de alta, modificar o dar de baja productos.
+        Listo para dar de alta, modificar, dar de baja o imprimir QR de 2x2 cm.
       </div>
 
-      <div class="qr-box oculto" id="qrGeneradoBox">
-        <div id="qrGeneradoCanvas"></div>
+      <!-- IMPRESIÓN QR 2x2 CM (INDIVIDUAL Y MASIVA) -->
+      <div class="zona-impresion-qr" id="zonaEtiquetasQr">
+        <div class="no-imprimir-qr">
+          <strong>Etiquetas QR de 2×2 cm</strong>
+          <div class="dos-col" style="margin-top: 8px;">
+            <button type="button" onclick="imprimirMasivoQR()">Imprimir todo el inventario (2×2 cm)</button>
+            <button type="button" class="secundario" onclick="ocultarZonaQR()">Ocultar vista QR</button>
+          </div>
+        </div>
+        <div id="tituloZonaQr" class="subtexto" style="margin-top: 8px; margin-bottom: 4px;"></div>
+        <div class="grid-etiquetas-2x2" id="contenedorEtiquetasQr"></div>
+        <button type="button" class="exito no-imprimir-qr oculto" id="btnMandarImprimirQr" onclick="lanzarImpresionQR()">
+          Imprimir etiquetas mostradas (2×2 cm)
+        </button>
       </div>
 
       <!-- MODIFICAR PRODUCTO -->
@@ -440,6 +544,7 @@
     let inventario = JSON.parse(localStorage.getItem("cajaMagicaInventario_v1") || "[]");
     let fotoAltaBase64 = "";
     let editandoId = null;
+    let reintentoSplashHecho = false;
 
     let streamQR = null;
     let animacionQR = null;
@@ -447,14 +552,37 @@
     let ultimoCodigoEscaneado = "";
     let tiempoUltimoEscaneo = 0;
 
-    // Fecha de hoy por defecto en alta
+    // Respaldo si falla la carga de reyes-magos.avif
+    function reintentarSplashImg(imgEl) {
+      const estadoEl = document.getElementById("splashEstado");
+      if (!reintentoSplashHecho) {
+        reintentoSplashHecho = true;
+        if (estadoEl) estadoEl.textContent = "Reintentando cargar imagen de Reyes Magos...";
+        imgEl.src = "reyes-magos.avif?retry=" + Date.now();
+      } else {
+        if (estadoEl) estadoEl.textContent = "Reyes Magos · Juguetería";
+        const svgFallback = encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">' +
+          '<rect width="260" height="260" rx="16" fill="#f7eedc"/>' +
+          '<text x="130" y="95" text-anchor="middle" font-size="44">👑 ⭐ 👑</text>' +
+          '<text x="130" y="150" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#1b4d9b">Reyes Magos</text>' +
+          '<text x="130" y="182" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#555">Caja Mágica</text>' +
+          '</svg>'
+        );
+        imgEl.onerror = null;
+        imgEl.src = "data:image/svg+xml;charset=utf-8," + svgFallback;
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const hoy = new Date().toISOString().split("T")[0];
       document.getElementById("invFecha").value = hoy;
       renderInventario();
+      if (inventario.length > 0) {
+        renderEtiquetasQR(inventario, "Inventario listo para imprimir (2×2 cm)");
+      }
     });
 
-    // Splash inicial (4.8 segundos) -> Recuadro solicitando usuario
     setTimeout(() => {
       const splashVisible = !document.getElementById("splashCard").classList.contains("oculto");
       if (splashVisible) {
@@ -531,12 +659,11 @@
 
       try {
         detenerCamaraQR();
-        const constraints = {
-          video: { facingMode: { exact: "environment" } },
-          audio: false
-        };
         try {
-          streamQR = await navigator.mediaDevices.getUserMedia(constraints);
+          streamQR = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { exact: "environment" } },
+            audio: false
+          });
         } catch (e) {
           streamQR = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: "environment" },
@@ -836,7 +963,9 @@
       inventario.push(nuevoProd);
       guardarInventarioLocal();
       renderInventario();
-      mostrarQRProducto(codigo);
+
+      // Muestra automáticamente la etiqueta QR de 2x2 cm del artículo dado de alta
+      renderEtiquetasQR([nuevoProd], "Etiqueta QR de 2×2 cm del artículo dado de alta: " + descripcion);
 
       document.getElementById("invEstado").innerHTML =
         `Alta registrada: <strong>${descripcion}</strong> · Cant: <strong>${cantidad}</strong> · Fecha: <strong>${fechaAlta}</strong> · QR: <strong>${codigo}</strong>`;
@@ -850,16 +979,84 @@
       document.getElementById("previewAltaImg").classList.add("oculto");
     }
 
-    function mostrarQRProducto(codigo) {
-      const box = document.getElementById("qrGeneradoBox");
-      const cont = document.getElementById("qrGeneradoCanvas");
+    // --- IMPRESIÓN DE QR 2x2 CM (INDIVIDUAL Y MASIVA) ---
+    function renderEtiquetasQR(listaProductos, titulo) {
+      const zona = document.getElementById("zonaEtiquetasQr");
+      const cont = document.getElementById("contenedorEtiquetasQr");
+      const tituloEl = document.getElementById("tituloZonaQr");
+      const btnImprimir = document.getElementById("btnMandarImprimirQr");
+
+      zona.classList.remove("oculto");
       cont.innerHTML = "";
-      box.classList.remove("oculto");
-      if (typeof QRCode !== "undefined") {
-        new QRCode(cont, { text: codigo, width: 120, height: 120 });
-      } else {
-        cont.textContent = "QR: " + codigo;
+      tituloEl.textContent = titulo || "";
+
+      if (!listaProductos || listaProductos.length === 0) {
+        cont.innerHTML = "<div class='subtexto'>No hay productos para generar etiquetas QR.</div>";
+        btnImprimir.classList.add("oculto");
+        return;
       }
+
+      listaProductos.forEach((prod, idx) => {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "etiqueta-qr-2x2";
+
+        const cuadroQr = document.createElement("div");
+        cuadroQr.className = "qr-cuadro";
+        cuadroQr.id = "qr-item-" + prod.id + "-" + idx;
+
+        const codLbl = document.createElement("div");
+        codLbl.className = "etiqueta-codigo";
+        codLbl.textContent = prod.codigo;
+
+        tarjeta.appendChild(cuadroQr);
+        tarjeta.appendChild(codLbl);
+        cont.appendChild(tarjeta);
+
+        if (typeof QRCode !== "undefined") {
+          new QRCode(cuadroQr, {
+            text: prod.codigo,
+            width: 120,
+            height: 120,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          cuadroQr.textContent = prod.codigo;
+        }
+      });
+
+      btnImprimir.classList.remove("oculto");
+    }
+
+    function imprimirQRIndividual(id) {
+      const prod = inventario.find(p => p.id === id);
+      if (!prod) return;
+      renderEtiquetasQR([prod], "QR individual (2×2 cm): " + prod.descripcion);
+      lanzarImpresionQR();
+    }
+
+    function imprimirMasivoQR() {
+      if (inventario.length === 0) {
+        alert("No hay productos en el inventario para imprimir.");
+        return;
+      }
+      renderEtiquetasQR(inventario, "Impresión masiva de inventario (2×2 cm) — " + inventario.length + " artículos");
+      lanzarImpresionQR();
+    }
+
+    function lanzarImpresionQR() {
+      document.body.classList.add("imprimiendo-qr");
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("imprimiendo-qr");
+        }, 400);
+      }, 200);
+    }
+
+    function ocultarZonaQR() {
+      document.getElementById("contenedorEtiquetasQr").innerHTML = "";
+      document.getElementById("tituloZonaQr").textContent = "";
+      document.getElementById("btnMandarImprimirQr").classList.add("oculto");
     }
 
     // --- MODIFICAR Y DAR DE BAJA EN INVENTARIO ---
@@ -928,7 +1125,7 @@
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;">
-              <button type="button" class="secundario pequeno" onclick="mostrarQRProducto('${p.codigo}')">Ver QR</button>
+              <button type="button" class="secundario pequeno" onclick="imprimirQRIndividual(${p.id})">Imprimir QR 2×2</button>
               <button type="button" class="pequeno" onclick="abrirEditarProducto(${p.id})">Editar</button>
               <button type="button" class="peligro pequeno" onclick="darDeBajaProducto(${p.id})">Baja</button>
             </div>
